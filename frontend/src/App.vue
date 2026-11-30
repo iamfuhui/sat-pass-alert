@@ -6,7 +6,10 @@ import { gridCenter } from './locator.js'
 
 const user = ref(null), page = ref('passes'), error = ref(''), notice = ref(''), busy = ref(false)
 const auth = reactive({ username: '', password: '', invite: '' }), registerMode = ref('closed'), signingUp = ref(false)
-const station = reactive({ latitude: 0, longitude: 0, altitude_m: 0, timezone: 'Asia/Shanghai', locator: '' }), barkKey = ref('')
+const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+const timeZoneOptions = [...new Set(['UTC', browserTimeZone, ...(Intl.supportedValuesOf?.('timeZone') ?? [])])]
+const station = reactive({ latitude: 0, longitude: 0, altitude_m: 0, timezone: browserTimeZone, locator: '', push_windows: [] }), barkKey = ref('')
+const invalidPushWindows = computed(() => station.push_windows.some(window => window.start === window.end))
 const notifyForm = reactive({
   bark: { enabled: true, key: '', clear: false },
   serverchan: { enabled: false, sendkey: '', clear: false },
@@ -241,9 +244,10 @@ function setUser(value) {
   user.value = value
   if (value.lang) setCurrentLang(value.lang)
   syncNotifyForm(value)
-  for (const key in station) {
-    station[key] = value[key] ?? (key === 'locator' ? '' : station[key])
-  }
+  for (const key of ['latitude', 'longitude', 'altitude_m']) station[key] = value[key]
+  station.locator = value.locator || ''
+  station.timezone = value.timezone_configured === false ? browserTimeZone : value.timezone || browserTimeZone
+  station.push_windows = (value.push_windows ?? []).map(window => ({ ...window }))
 }
 
 async function refresh() {
@@ -563,8 +567,30 @@ onUnmounted(() => {
               <label>{{ t('latitude') }}<input @input="manualCoordinates" v-model.number="station.latitude" type="number" min="-90" max="90" step="any" required></label>
               <label>{{ t('longitude') }}<input @input="manualCoordinates" v-model.number="station.longitude" type="number" min="-180" max="180" step="any" required></label>
               <label>{{ t('altitude') }}<input v-model.number="station.altitude_m" type="number" min="-500" max="10000" step="any" required></label>
-              <label>{{ t('timezone') }}<input v-model="station.timezone" placeholder="Asia/Shanghai" required></label>
-              <button class="primary" :disabled="busy || !!gridError">{{ t('save_station') }}</button>
+              <label>{{ t('timezone') }}
+                <input v-model.trim="station.timezone" list="station-timezones" placeholder="UTC" required>
+              </label>
+              <datalist id="station-timezones">
+                <option v-for="zone in timeZoneOptions" :key="zone" :value="zone"></option>
+              </datalist>
+              <button type="button" @click="station.timezone = browserTimeZone">
+                {{ t('use_browser_timezone', { zone: browserTimeZone }) }}
+              </button>
+              <button type="button" @click="station.timezone = 'UTC'">UTC</button>
+
+              <h3>{{ t('push_windows') }}</h3>
+              <p class="muted">{{ t('push_windows_help') }}</p>
+              <p v-if="!station.push_windows.length">{{ t('push_windows_all_day') }}</p>
+              <div v-for="(window, index) in station.push_windows" :key="index" class="push-window">
+                <label>{{ t('push_window_start') }}<input v-model="window.start" type="time" required></label>
+                <label>{{ t('push_window_end') }}<input v-model="window.end" type="time" required></label>
+                <button type="button" @click="station.push_windows.splice(index, 1)">{{ t('push_window_remove') }}</button>
+              </div>
+              <p v-if="invalidPushWindows" class="alert error" role="alert">{{ t('push_window_invalid') }}</p>
+              <button type="button" :disabled="station.push_windows.length >= 12"
+                @click="station.push_windows.push({ start: '08:00', end: '22:00' })">{{ t('push_window_add') }}</button>
+
+              <button class="primary" :disabled="busy || !!gridError || invalidPushWindows">{{ t('save_station') }}</button>
             </form>
 
             <form class="panel" @submit.prevent="saveNotifyChannels">
@@ -734,7 +760,7 @@ onUnmounted(() => {
                 <tr v-for="n in logs" :key="n.id">
                   <td>{{ n.title }}</td>
                   <td>{{ time(n.due_at) }}</td>
-                  <td><span class="badge">{{ n.state }}</span></td>
+                  <td><span class="badge">{{ n.state === 'suppressed' ? t('push_window_suppressed') : n.state }}</span></td>
                   <td>{{ n.attempts }}</td>
                   <td>{{ n.last_error || '—' }}</td>
                 </tr>

@@ -13,7 +13,7 @@
 ```sh
 mkdir -p sat-pass-alert
 cd sat-pass-alert
-curl -fsSLO https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alpha.1/compose.yaml
+curl -fsSLO https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alpha.2/compose.yaml
 
 (
   set -euC
@@ -21,7 +21,7 @@ curl -fsSLO https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alp
   if [ ! -e .env ]; then
     secret=$(openssl rand -hex 32)
     password=$(openssl rand -hex 16)
-    printf 'SPA_IMAGE_TAG=0.1.0-alpha.1\nAPP_SECRET_KEY=%s\nADMIN_PASSWORD=%s\n' "$secret" "$password" > .env
+    printf 'SPA_IMAGE_TAG=0.1.0-alpha.2\nAPP_SECRET_KEY=%s\nADMIN_PASSWORD=%s\n' "$secret" "$password" > .env
   fi
 )
 
@@ -34,10 +34,10 @@ curl -fsS http://127.0.0.1:18473/healthz
 **镜像**支持 `linux/amd64` 和 `linux/arm64`。也可以直接拉取：
 
 ```sh
-docker pull ghcr.io/iamfuhui/sat-pass-alert:0.1.0-alpha.1
+docker pull ghcr.io/iamfuhui/sat-pass-alert:0.1.0-alpha.2
 ```
 
-登录后，设置观测站、添加并订阅卫星，再保存推送渠道并发送测试通知。ISS 的 NORAD 编号为 `25544`。
+登录后，设置观测站、添加并订阅卫星，再保存推送渠道并发送测试通知。ISS 的 NORAD 编号为 `25544`。 电台站设置支持浏览器时区推荐、UTC 和每天最多 12 个推送允许时段。时段外跳过自动提醒，留空允许全天推送。
 
 ## SQLite 备份与恢复
 
@@ -64,8 +64,8 @@ curl -fsS http://127.0.0.1:18474/healthz
 
 **已有 MariaDB 用户升级时，保留原项目名、数据库和 `APP_SECRET_KEY`。** 切换到 SQLite 需要单独迁移数据。
 
-- **内置 MariaDB**：下载 [compose.mariadb.yaml](https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alpha.1/compose.mariadb.yaml)，在 `.env` 设置 `DB_PASSWORD` 和 `DB_ROOT_PASSWORD`。
-- **外置 MariaDB**：下载 [compose.external-db.yaml](https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alpha.1/compose.external-db.yaml)，设置指向专用数据库的 `DATABASE_URL`。连接串密码需做 URL 编码，应用账户需具备迁移权限。
+- **内置 MariaDB**：下载 [compose.mariadb.yaml](https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alpha.2/compose.mariadb.yaml)，在 `.env` 设置 `DB_PASSWORD` 和 `DB_ROOT_PASSWORD`。
+- **外置 MariaDB**：下载 [compose.external-db.yaml](https://raw.githubusercontent.com/iamfuhui/sat-pass-alert/v0.1.0-alpha.2/compose.external-db.yaml)，设置指向专用数据库的 `DATABASE_URL`。连接串密码需做 URL 编码，应用账户需具备迁移权限。
 
 两种方式均设置 `SPA_BIND_IP=127.0.0.1` 与 `COOKIE_SECURE=true`。启动时用 `docker compose -f <文件名> pull` 和 `docker compose -f <文件名> up -d --no-build`。
 

@@ -13,6 +13,7 @@ from .catalog import refresh_one
 from .amsat import refresh_status_async
 from .bark import dispatch_notifications, has_configured_channel, parse_channels, PushError
 from .security import cipher
+from .push_hours import within_push_hours
 
 log = logging.getLogger(__name__)
 tick_lock = threading.Lock()
@@ -138,12 +139,18 @@ def deliver(db, now, sender=dispatch_notifications, *, clock=utcnow):
             continue
         try:
             secret = cipher().decrypt(user.bark_key.encode()).decode()
-            if n.aos <= clock():
+            db.refresh(user, attribute_names=['timezone', 'push_windows_json'])
+            send_at = clock()
+            if n.aos <= send_at:
                 n.state = 'expired'
                 n.attempts -= 1
             elif not has_configured_channel(secret):
                 n.state = 'cancelled'
                 n.attempts -= 1
+            elif not within_push_hours(send_at, user.timezone, user.push_windows):
+                n.state = 'suppressed'
+                n.attempts -= 1
+                n.last_error = None
             else:
                 sender(secret, n.title, n.body)
                 n.state, n.sent_at, n.last_error = 'sent', clock(), None

@@ -54,6 +54,16 @@ export function translateAmsat(status) {
   return status
 }
 MESSAGES['zh-CN'] = {
+  "use_browser_timezone": "使用浏览器推荐（{zone}）",
+  "push_windows": "推送允许时段",
+  "push_windows_help": "按上方时区每天重复。结束早于开始表示跨午夜。时段外跳过自动提醒，手动测试照常发送。",
+  "push_windows_all_day": "未设置时全天允许推送。",
+  "push_window_start": "开始",
+  "push_window_end": "结束",
+  "push_window_remove": "移除",
+  "push_window_invalid": "开始和结束不能相同。全天推送请移除全部时段。",
+  "push_window_add": "添加时段",
+  "push_window_suppressed": "时段外已跳过",
   "channel_label_0": "设备 Key 或完整链接",
   "channel_label_1": "群组 Topic（可选）",
   "channel_label_2": "服务器地址",
@@ -211,6 +221,16 @@ MESSAGES['zh-CN'] = {
   "invalid_input": "\u8f93\u5165\u65e0\u6548\uff0c\u8bf7\u68c0\u67e5\u5b57\u6bb5\u8303\u56f4"
 }
 MESSAGES['en'] = {
+  "use_browser_timezone": "Use browser timezone ({zone})",
+  "push_windows": "Push delivery hours",
+  "push_windows_help": "Repeat daily in the station timezone above. An earlier end time crosses midnight. Automatic alerts outside these hours are skipped. Manual test messages still send.",
+  "push_windows_all_day": "No windows set. Alerts can be sent at any time.",
+  "push_window_start": "Start",
+  "push_window_end": "End",
+  "push_window_remove": "Remove",
+  "push_window_invalid": "Start and end must differ. Remove all windows for all-day delivery.",
+  "push_window_add": "Add time window",
+  "push_window_suppressed": "Skipped outside delivery hours",
   "channel_label_0": "Bark Key or full URL",
   "channel_label_1": "Group topic (optional)",
   "channel_label_2": "Server URL",
@@ -368,6 +388,16 @@ MESSAGES['en'] = {
   "invalid_input": "Invalid input. Please check field values."
 }
 MESSAGES['ja'] = {
+  "use_browser_timezone": "ブラウザーのタイムゾーンを使用（{zone}）",
+  "push_windows": "通知を許可する時間帯",
+  "push_windows_help": "上のタイムゾーンで毎日適用します。終了が開始より早い場合は翌日まで続きます。時間帯外の自動通知はスキップされます。手動テストは送信できます。",
+  "push_windows_all_day": "時間帯の指定がない場合は終日通知します。",
+  "push_window_start": "開始",
+  "push_window_end": "終了",
+  "push_window_remove": "削除",
+  "push_window_invalid": "開始と終了に異なる時刻を指定してください。終日通知するには全ての時間帯を削除します。",
+  "push_window_add": "時間帯を追加",
+  "push_window_suppressed": "通知時間帯外のためスキップ",
   "channel_label_0": "Bark キーまたは完全な URL",
   "channel_label_1": "グループトピック（任意）",
   "channel_label_2": "サーバー URL",

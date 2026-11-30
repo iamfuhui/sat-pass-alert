@@ -121,6 +121,8 @@ def profile(user: User):
         'longitude': user.longitude,
         'altitude_m': user.altitude_m,
         'timezone': user.timezone,
+        'timezone_configured': user.timezone_configured,
+        'push_windows': user.push_windows,
         'bark_configured': has_configured_channel(secret_raw),
         'notify_channels': mask_channels_summary(secret_raw),
         'lang': get_user_lang(secret_raw, default=None),
@@ -195,11 +197,16 @@ def me(user: User = Depends(current_user)):
 
 @app.put('/api/v1/me')
 def update_me(data: Profile, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    for key, value in data.model_dump().items():
-        setattr(user, key, value)
-    # Delete only unsent predictions; retained sent records still deduplicate.
+    for key in ('locator', 'latitude', 'longitude', 'altitude_m'):
+        setattr(user, key, getattr(data, key))
+    if 'timezone' in data.model_fields_set:
+        user.timezone = data.timezone
+        user.timezone_configured = True
+    if 'push_windows' in data.model_fields_set:
+        user.push_windows_json = json.dumps([window.model_dump() for window in data.push_windows])
+    # Replan unsent reminders after changes to location or delivery hours.
     for n in db.scalars(select(Notification).where(Notification.user_id == user.id,
-            Notification.state.in_(['pending', 'cancelled']))):
+            Notification.state.in_(['pending', 'cancelled', 'suppressed']))):
         db.delete(n)
     db.commit()
     return profile(user)

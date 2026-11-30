@@ -1,5 +1,6 @@
 from datetime import datetime
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+import json
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 from .db import Base, utcnow
 
@@ -15,8 +16,14 @@ class User(Base):
     latitude: Mapped[float] = mapped_column(Float, default=0)
     longitude: Mapped[float] = mapped_column(Float, default=0)
     altitude_m: Mapped[float] = mapped_column(Float, default=0)
-    timezone: Mapped[str] = mapped_column(String(64), default='Asia/Shanghai')
+    timezone: Mapped[str] = mapped_column(String(64), default='UTC')
+    timezone_configured: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    push_windows_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     bark_key: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    @property
+    def push_windows(self):
+        return json.loads(self.push_windows_json) if self.push_windows_json else []
 
 
 class Invite(Base):

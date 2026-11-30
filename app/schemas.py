@@ -12,12 +12,24 @@ class Registration(Credentials):
     invite: str | None = Field(default=None, max_length=128)
 
 
+class PushWindow(BaseModel):
+    start: str = Field(pattern=r'^(?:[01][0-9]|2[0-3]):[0-5][0-9]$')
+    end: str = Field(pattern=r'^(?:[01][0-9]|2[0-3]):[0-5][0-9]$')
+
+    @model_validator(mode='after')
+    def distinct_endpoints(self):
+        if self.start == self.end:
+            raise ValueError('Start and end must differ. Remove all windows for all-day delivery.')
+        return self
+
+
 class Profile(BaseModel):
     locator: str | None = Field(default=None, max_length=16)
     latitude: float | None = Field(default=None, ge=-90, le=90, allow_inf_nan=False)
     longitude: float | None = Field(default=None, ge=-180, le=180, allow_inf_nan=False)
     altitude_m: float = Field(default=0, ge=-500, le=10000, allow_inf_nan=False)
-    timezone: str = Field(default='Asia/Shanghai', max_length=64)
+    timezone: str = Field(default='UTC', max_length=64)
+    push_windows: list[PushWindow] = Field(default_factory=list, max_length=12)
 
     @model_validator(mode='after')
     def coordinates(self):
